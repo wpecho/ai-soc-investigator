@@ -1,0 +1,56 @@
+[
+  {
+    "timestamp": "2026-11-20T09:00:00",
+    "event_id": 4625,
+    "username": "jsmith",
+    "source_ip": "192.0.2.45"
+  },
+  {
+    "timestamp": "2026-11-20T09:00:30",
+    "event_id": 4625,
+    "username": "jsmith",
+    "source_ip": "192.0.2.45"
+  },
+  {
+    "timestamp": "2026-11-20T09:01:00",
+    "event_id": 4625,
+    "username": "jsmith",
+    "source_ip": "192.0.2.45"
+  },
+  {
+    "timestamp": "2026-11-20T09:01:30",
+    "event_id": 4625,
+    "username": "jsmith",
+    "source_ip": "192.0.2.45"
+  },
+  {
+    "timestamp": "2026-11-20T09:02:00",
+    "event_id": 4625,
+    "username": "jsmith",
+    "source_ip": "192.0.2.45"
+  },
+  {
+    "timestamp": "2026-11-20T09:02:30",
+    "event_id": 4625,
+    "username": "jsmith",
+    "source_ip": "192.0.2.45"
+  },
+  {
+    "timestamp": "2026-11-20T09:03:00",
+    "event_id": 4624,
+    "username": "jsmith",
+    "source_ip": "192.0.2.45"
+  },
+  {
+    "timestamp": "2026-11-20T09:01:00",
+    "event_id": 4625,
+    "username": "adoe",
+    "source_ip": "198.51.100.20"
+  },
+  {
+    "timestamp": "2026-11-20T09:02:00",
+    "event_id": 4624,
+    "username": "adoe",
+    "source_ip": "198.51.100.20"
+  }
+]
