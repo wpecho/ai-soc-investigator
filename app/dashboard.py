@@ -6,7 +6,12 @@ import streamlit as st
 
 from app.detector import detect_brute_force
 from app.agent import investigate_alert
-
+from app.database import (
+    initialize_database,
+    save_investigation,
+    list_investigations,
+    get_investigation,
+)
 
 # Locate the existing security dataset.
 ROOT = Path(__file__).resolve().parent.parent
@@ -26,6 +31,7 @@ with DATA_FILE.open("r", encoding="utf-8") as file:
     events = json.load(file)
 
 alerts = detect_brute_force(events)
+initialize_database()
 
 
 # Preserve investigation results across Streamlit reruns.
@@ -107,8 +113,19 @@ else:
                     language="text",
                 )
             else:
+                try:
+                    investigation_id = save_investigation(alert, result)
+                except Exception as exc:
+                    st.warning(
+                        "The investigation completed, but saving failed."
+                    )
+                    st.code(f"{type(exc).__name__}: {exc}")
+                else:
+                    st.success(
+                        f"Investigation #{investigation_id} saved."
+                    )
+
                 st.session_state.investigations[alert_key] = result
-                st.success("Investigation completed.")
 
     if alert_key in st.session_state.investigations:
         result = st.session_state.investigations[alert_key]
@@ -172,7 +189,58 @@ with st.expander("View Raw Security Events"):
         use_container_width=True,
         hide_index=True,
     )
+st.divider()
+st.subheader("Investigation History")
 
+history = list_investigations()
+
+if not history:
+    st.info("No saved investigations yet.")
+else:
+    st.dataframe(
+        history,
+        use_container_width=True,
+        hide_index=True,
+    )
+
+    selected_id = st.selectbox(
+        "View a previous investigation",
+        options=[item["id"] for item in history],
+        format_func=lambda i: f"Investigation #{i}",
+    )
+
+    saved = get_investigation(selected_id)
+
+    if saved:
+        st.write("### Saved Investigation")
+        st.write("**Created:**", saved["created_at"])
+        st.write("**Account:**", saved["username"])
+        st.write("**Source IP:**", saved["source_ip"])
+
+        st.write("**AI Summary**")
+        st.write(saved["report"]["summary"])
+
+        st.write("**Assessment**")
+        st.write(saved["report"]["assessment"])
+
+        st.write("**Recommendations**")
+        for recommendation in saved["report"]["recommendations"]:
+            st.write(f"- {recommendation}")
+
+        with st.expander("Saved Evidence"):
+            st.dataframe(
+                saved["evidence"],
+                use_container_width=True,
+                hide_index=True,
+            )
+
+        with st.expander("Saved Timeline"):
+            st.dataframe(
+                saved["timeline"],
+                use_container_width=True,
+                hide_index=True,
+            )
+            
 st.caption(
     "AI SOC Investigator | Local prototype | Synthetic data"
 )
