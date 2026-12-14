@@ -34,7 +34,7 @@ def valid_report():
     }
 
 
-def test_approved_tool_runs():
+def test_approved_tool_runs(tmp_path):
     alert, events = sample_case()
 
     responses = iter([
@@ -54,6 +54,7 @@ def test_approved_tool_runs():
         alert,
         events,
         chat_fn=lambda messages, tools: next(responses),
+        audit_db_path=tmp_path / "audit.db",
     )
 
     assert result["tool_calls"] == 1
@@ -61,7 +62,7 @@ def test_approved_tool_runs():
     assert result["audit_log"][0]["status"] == "approved"
 
 
-def test_unknown_tool_is_rejected():
+def test_unknown_tool_is_rejected(tmp_path):
     alert, events = sample_case()
 
     responses = iter([
@@ -83,10 +84,11 @@ def test_unknown_tool_is_rejected():
             alert,
             events,
             chat_fn=lambda messages, tools: next(responses),
+            audit_db_path=tmp_path / "audit.db",
         )
 
 
-def test_unrelated_account_is_rejected():
+def test_unrelated_account_is_rejected(tmp_path):
     alert, events = sample_case()
 
     responses = iter([
@@ -108,10 +110,11 @@ def test_unrelated_account_is_rejected():
             alert,
             events,
             chat_fn=lambda messages, tools: next(responses),
+            audit_db_path=tmp_path / "audit.db",
         )
 
 
-def test_tool_limit_is_enforced():
+def test_tool_limit_is_enforced(tmp_path):
     alert, events = sample_case()
 
     def fake_chat(messages, tools):
@@ -128,7 +131,12 @@ def test_tool_limit_is_enforced():
             ]
         }
 
-    result = run_agent(alert, events, chat_fn=fake_chat)
+    result = run_agent(
+    alert,
+    events,
+    chat_fn=fake_chat,
+    audit_db_path=tmp_path / "audit.db",
+)
 
     assert result["tool_calls"] == 3
     assert len(result["evidence"]) == 7
@@ -142,7 +150,7 @@ def test_tool_limit_is_enforced():
     ) == 2
 
 
-def test_fabricated_evidence_is_rejected():
+def test_fabricated_evidence_is_rejected(tmp_path):
     alert, events = sample_case()
 
     fake_report = valid_report()
@@ -168,4 +176,5 @@ def test_fabricated_evidence_is_rejected():
             alert,
             events,
             chat_fn=lambda messages, tools: next(responses),
+            audit_db_path=tmp_path / "audit.db",
         )
