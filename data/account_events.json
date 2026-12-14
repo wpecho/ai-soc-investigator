@@ -1,0 +1,40 @@
+[
+    {
+        "event_id": 4720,
+        "timestamp": "2026-12-14T10:00:00+00:00",
+        "target_username": "svc_backup",
+        "target_sid": "S-1-5-21-111-222-333-1001",
+        "actor_username": "admin01"
+    },
+    {
+        "event_id": 4732,
+        "timestamp": "2026-12-14T10:02:00+00:00",
+        "member_sid": "S-1-5-21-111-222-333-1001",
+        "group_name": "Administrators",
+        "group_sid": "S-1-5-32-544",
+        "actor_username": "admin01"
+    },
+    {
+        "event_id": 4720,
+        "timestamp": "2026-12-14T11:00:00+00:00",
+        "target_username": "new_employee",
+        "target_sid": "S-1-5-21-111-222-333-1002",
+        "actor_username": "hr_admin"
+    },
+    {
+        "event_id": 4728,
+        "timestamp": "2026-12-14T11:03:00+00:00",
+        "member_sid": "S-1-5-21-111-222-333-1002",
+        "group_name": "Domain Users",
+        "group_sid": "S-1-5-21-111-222-333-513",
+        "actor_username": "hr_admin"
+    },
+    {
+        "event_id": 4732,
+        "timestamp": "2026-12-14T11:04:00+00:00",
+        "member_sid": "S-1-5-21-111-222-333-9000",
+        "group_name": "Administrators",
+        "group_sid": "S-1-5-32-544",
+        "actor_username": "admin02"
+    }
+]
