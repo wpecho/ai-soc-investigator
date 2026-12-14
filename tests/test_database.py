@@ -76,3 +76,57 @@ def test_missing_investigation(tmp_path):
 
     assert result is None
 
+
+def test_tool_audit_persistence(tmp_path):
+    db_path = tmp_path / "audit_test.db"
+    alert, result = sample_investigation()
+
+    result["mode"] = "agent"
+    result["audit_log"] = [
+        {
+            "tool": "search_by_username",
+            "arguments": {"username": "jsmith"},
+            "status": "approved",
+            "result_count": 7,
+        }
+    ]
+
+    investigation_id = save_investigation(
+        alert, result, db_path
+    )
+
+    saved = get_investigation(investigation_id, db_path)
+
+    assert saved["mode"] == "agent"
+    assert saved["audit_log"] == result["audit_log"]
+
+
+def test_existing_database_migration(tmp_path):
+    import sqlite3
+
+    db_path = tmp_path / "legacy.db"
+
+    # Simulate the Milestone 3B database structure.
+    with sqlite3.connect(db_path) as conn:
+        conn.execute("""
+            CREATE TABLE investigations (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                created_at TEXT NOT NULL,
+                username TEXT NOT NULL,
+                source_ip TEXT NOT NULL,
+                severity TEXT NOT NULL,
+                alert_json TEXT NOT NULL,
+                report_json TEXT NOT NULL,
+                evidence_json TEXT NOT NULL,
+                timeline_json TEXT NOT NULL
+            )
+        """)
+
+    initialize_database(db_path)
+
+    alert, result = sample_investigation()
+    record_id = save_investigation(alert, result, db_path)
+    saved = get_investigation(record_id, db_path)
+
+    assert saved["mode"] == "assisted"
+    assert saved["audit_log"] == []
